@@ -215,7 +215,7 @@ Populates `Module`, `Directive`, `Function`, and `MethodDeclaration`.
 |-------|--------|--------|
 | **IR data structures** | ✅ Done | `ptx_ir.hpp` — all instruction structs |
 | **Visitor interface** | ✅ Done | `ptx_visit.hpp` — generic traversal/mapping |
-| **Dispatch layer** | ✅ Done (1 bug) | `ptx_visit_dispatch.hpp` — full visit/map |
+| **Dispatch layer** | ✅ Done | `ptx_visit_dispatch.hpp` — full visit/map |
 | **Unit tests** | ✅ Done | 140+ GTest cases |
 | **Parser** | 🔲 Not started | `parse_ptx()` — text → `Module<ParsedOp>` |
 | **Symbol Resolution** | 🔲 Not started | `resolve()` — `ParsedOp` → `ResolvedOp` |
