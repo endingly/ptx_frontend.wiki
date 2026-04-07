@@ -135,14 +135,6 @@ All ~70 instructions have **VisitXxx** and **MapXxx** GTest cases, plus:
 
 ---
 
-## Known Issues
-
-| Location | Issue | Priority |
-|----------|-------|----------|
-| `ptx_visit_dispatch.hpp:718` | `map_instr(InstrCpAsync)` return type is incorrectly `InstrCos<To>`; should be `InstrCpAsync<To>` | P0 (compile error) |
-
----
-
 ## Next Phase: Phase 1 — Parser
 
 ### Goal
