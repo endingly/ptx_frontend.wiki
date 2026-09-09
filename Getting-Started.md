@@ -1,0 +1,110 @@
+# Getting started
+
+This walkthrough parses a PTX module, rejects syntax diagnostics, and obtains
+owned Resolved IR. It does not execute PTX or produce GPU machine code.
+
+## Build prerequisites
+
+Use CMake 3.28 or newer, Ninja, a compiler and standard library supporting
+C++23 (including `std::expected`), Python with pip, Flex, and clang-format.
+The supplied Linux presets select `/usr/bin/gcc` and `/usr/bin/g++` and use
+the vcpkg toolchain from `VCPKG_ROOT`. The manifest supplies C++ dependencies,
+including fmt, magic_enum, and GoogleTest for tests.
+
+From the source checkout, with `VCPKG_ROOT` pointing to your vcpkg checkout:
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+source .venv/bin/activate
+cmake --preset ci-linux-gcc-debug
+cmake --build --preset ci-linux-gcc-debug
+ctest --preset ci-linux-gcc-debug --output-on-failure
+cmake --install out/build/ci-linux-gcc-debug
+```
+
+The preset installs into `out/install/ci-linux-gcc-debug`. Python and installed
+package acceptance tests have a separate preset; see [Build, install, and
+CI](Build-Install-and-CI). A CUDA toolkit is not required to parse the example.
+
+## Create a consumer
+
+Put the following in `CMakeLists.txt` in a separate directory:
+
+```cmake
+cmake_minimum_required(VERSION 3.28)
+project(ptx_example LANGUAGES CXX)
+find_package(ptx_frontend CONFIG REQUIRED COMPONENTS resolved_ir)
+add_executable(example main.cpp)
+target_compile_features(example PRIVATE cxx_std_23)
+target_link_libraries(example PRIVATE ptx_frontend::resolved_ir)
+```
+
+Put this in `main.cpp`:
+
+```cpp
+#include <iostream>
+#include <string_view>
+#include <ptx_frontend/resolved_ir/ptx_resolved_ir.hpp>
+#include <ptx_frontend/syntax/ptx_syntax_parser.hpp>
+
+/** Parse and resolve one module, reporting frontend diagnostics. */
+int main() {
+  constexpr std::string_view source = R"ptx(
+.version 8.0
+.target sm_80
+.address_size 64
+.entry kernel() {
+  .reg .u32 %r<2>;
+  add.u32 %r0, %r1, 1;
+}
+)ptx";
+
+  ptx_frontend::PtxSyntaxParser parser(source);
+  auto ast = parser.parseModule();
+  if (!ast || !ast.diagnostics.empty()) {
+    for (const auto& diagnostic : ast.diagnostics)
+      std::cerr << diagnostic.message << '\n';
+    return 1;
+  }
+
+  auto module = ptx_frontend::resolved_ir::resolveModule(*ast);
+  if (!module) {
+    for (const auto& diagnostic : module.error())
+      std::cerr << diagnostic.message << '\n';
+    return 1;
+  }
+  std::cout << "resolved functions: " << module->functions.size() << '\n';
+}
+```
+
+Configure the consumer with the installed prefix and a toolchain that can
+locate fmt and magic_enum. Replace `/absolute/path/to/ptx_frontend` below:
+
+```sh
+cmake -S . -B build -G Ninja \
+  -DCMAKE_BUILD_TYPE=Debug \
+  -DCMAKE_PREFIX_PATH=/absolute/path/to/ptx_frontend/out/install/ci-linux-gcc-debug \
+  -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+cmake --build build
+./build/example
+```
+
+Expected output is `resolved functions: 1`. The register read in the example
+illustrates resolution, not dataflow validation or an executable kernel design.
+
+## Understand the result
+
+`parseModule()` may return a recovered AST together with diagnostics. The
+example deliberately rejects either a missing AST or any syntax diagnostic.
+`resolveModule()` runs binding, declaration checks, instruction resolution,
+metadata construction, and module availability checking before succeeding.
+
+The `.version` and `.target` directives provide the availability context.
+Omitting that context is not a way to certify a module for a GPU: checks that
+need it cannot all run. Standalone instruction resolution has a different
+contract; see [Resolved IR and checking](Resolved-IR-and-Checking).
+
+The AST owns its required spellings independently of the CST. Resolved module
+metadata also owns its values; it is not a collection of borrowed AST nodes.
+Keep the matching AST when explicitly repeating source-directed checking.
