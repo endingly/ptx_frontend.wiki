@@ -113,3 +113,16 @@ Keep declaration identity separate from spelling and preserve unknown values.
 Do not infer per-thread/per-CTA allocation, cross-module linkage, dynamic shared
 size, or final layout from a byte extent alone. Use [Binding and
 semantics](Binding-and-Semantics) to understand identity and call contracts.
+
+## Source-maintained reference
+
+- [English: parameter declarations](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/parameter_declarations.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/parameter_declarations.md)
+- [English: storage declarations](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/storage_declarations.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/storage_declarations.md)
+
+These guides summarize the source contracts. Code and focused reproducible
+checks decide discrepancies; public APIs remain pre-1.0 and validation covers
+modeled rules. Historical evidence retains its original revision and scope.
+
+Known header/target, storage and ABI validation follow-ups are linked from
+[Resolved IR and checking](Resolved-IR-and-Checking). Owned metadata and checked
+byte extents do not imply exhaustive ABI validation or allocated runtime layout.

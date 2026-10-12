@@ -117,6 +117,14 @@ Input literals are typed against their formal parameter. Standalone
 instruction resolution has no signature context and leaves call literals
 untyped.
 
+A final indirect-call `flist` can also identify a supported function-array
+storage declaration. `ResolvedCallTableRef` points to that real variable;
+`ResolvedModule::call_tables` owns consumed tables, sparse initialized slots,
+byte offsets, bound/canonical target identities and their common signature.
+Owned validation rejoins declarations and relocations without the AST. This
+checks the supported static table contract, not loaded-pointer membership or
+mutable runtime contents; see the [call-table reference](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/control_flow_syntax_design.md).
+
 ### Body-local parameter staging
 
 Only body-local `.param` variables are staging objects. Their input stores
@@ -141,3 +149,13 @@ version, target, and capability checks for selected directives.
 This does not prove register-resource feasibility, launch dimensions on a
 particular device, arbitrary ABI preservation, or dynamic synchronization
 correctness. Opcode-specific checks remain the instruction checker's job.
+
+## Source-maintained reference
+
+- [English: symbol binding design](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/symbol_binding_design.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/symbol_binding_design.md)
+- [English: declaration semantics design](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/declaration_semantics_design.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/declaration_semantics_design.md)
+- [English: control flow syntax design](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/control_flow_syntax_design.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/control_flow_syntax_design.md)
+
+These guides summarize the source contracts. Code and focused reproducible
+checks decide discrepancies; public APIs remain pre-1.0 and validation covers
+modeled rules. Historical evidence retains its original revision and scope.

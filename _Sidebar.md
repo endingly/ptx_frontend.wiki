@@ -19,3 +19,8 @@
 - [PTX specification](PTX-Specification)
 - [Python model and code generation](Python-Model-and-Code-Generation)
 - [Development](Development)
+
+**Detailed reference and history**
+
+- [Bilingual source contracts](Instruction-Coverage-and-Targets#detailed-bilingual-references)
+- [Retired development plan](PTX-Frontend-—-Development-Plan-&-Progress)

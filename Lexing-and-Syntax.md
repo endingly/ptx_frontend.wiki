@@ -41,8 +41,8 @@ Unknown input produces error tokens. An unterminated block comment produces
 an error at EOF; block comments do not nest. Identifiers are ASCII, source
 columns count bytes, and string escapes are not decoded by lexing.
 
-One known location limitation is CRLF inside a block comment: it is currently
-consumed as two matches and can advance the line twice. Extremely large lexer
+CRLF inside block comments is coalesced into one logical newline, including
+at scanner-rule boundaries. Extremely large lexer
 inputs also need care because Flex's input length uses `int`.
 
 ## Lossless CST
@@ -136,3 +136,13 @@ closing brace can leave a partial block with its valid body intact.
 `parseInstruction()` instead accepts exactly one complete fragment and remains
 fail-fast. Never equate a nonempty recovered AST with a valid module, and never
 equate a tokenized opcode with [Resolved IR support](Instruction-Coverage-and-Targets).
+
+## Source-maintained reference
+
+- [English: lexer design](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/lexer_design.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/lexer_design.md)
+- [English: syntax ast design](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/syntax_ast_design.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/syntax_ast_design.md)
+- [English: syntax coverage](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/syntax_coverage.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/syntax_coverage.md)
+
+These guides summarize the source contracts. Code and focused reproducible
+checks decide discrepancies; public APIs remain pre-1.0 and validation covers
+modeled rules. Historical evidence retains its original revision and scope.

@@ -1,106 +1,92 @@
 # Build, install, and CI
 
-The build generates frontend C++ from the Python specification model and then
-compiles the library components. Start with [Getting started](Getting-Started)
-for prerequisites and a minimal installed consumer.
+Source builds generate C++ from the normalized specification model before
+compiling seven library components. See [Getting started](Getting-Started)
+for CMake 3.28+, Python 3.14+, Ninja, Flex and a C++23 toolchain.
 
-## Presets and test scope
+## Presets and tests
 
-Run these commands from the source root with `VCPKG_ROOT` configured:
-
-```sh
-cmake --workflow --preset ci-linux-gcc-debug
-cmake --workflow --preset ci-linux-gcc-release
-cmake --workflow --preset ci-python-and-package-consumer
-```
-
-The Debug and Release workflows configure, build, and run the C++ test presets.
-Those presets deliberately exclude `python_test` and
-`ptx_frontend.package_consumer`. The third workflow builds `resolved_ir` and
-runs the separate Python/package-consumer lane. Passing only one lane is not
-equivalent to passing all three.
-
-For a smaller local integration check:
+The four configure/build/test/workflow presets are `ci-linux-gcc-debug`,
+`ci-linux-gcc-release`, `ci-linux-clang-debug` and `ci-linux-clang-release`.
+All configure presets enable testing and use the vcpkg manifest through
+`VCPKG_ROOT`. Clang presets select Clang 21, llvm-ar/ranlib-21; Linux Clang
+configuration also requires LLD (CI installs lld-21).
 
 ```sh
-cmake --workflow --preset ci-integration-smoke
+cmake --workflow --preset ci-linux-clang-debug
+cmake --workflow --preset ci-linux-clang-release
 ```
 
-This builds production libraries and runs a minimal installed consumer. It
-shares the Debug build directory and is not the full package-acceptance suite.
-Avoid concurrent builds that mutate this shared directory.
-
-To rerun a configured lane without reconfiguring:
+Each workflow configures, builds and runs its CTest preset. Test presets
+exclude `python_test`. Linux CI separately builds/runs the installed public API
+consumer after CTest for the Clang Debug preset. Run Python tests separately after installing requirements:
 
 ```sh
-cmake --build --preset ci-linux-gcc-debug
-ctest --preset ci-linux-gcc-debug --output-on-failure
+.venv/bin/python -m unittest_parallel \
+  -s python/tests -t python -p 'test_*.py' --level=module --jobs 4 -v
 ```
 
-Build-tree CTest also supports `-R` for a narrow affected-test selection. Do
-not report a filtered run as a full test suite.
+For a focused C++ check in an existing build:
 
-## CMake components
+```sh
+cmake --build --preset ci-linux-clang-debug
+ctest --preset ci-linux-clang-debug -R 'resolved_ir' --output-on-failure
+```
+
+A filtered run is not the full suite. Builds sharing a directory must run
+serially. There are no `ci-python-and-package-consumer` or
+`ci-integration-smoke` CMake workflow presets.
+
+## Components and installation
 
 | Component | Purpose |
 | --- | --- |
-| `ptx_frontend` | Aggregate frontend interface target |
-| `common`, `base` | Shared utilities and PTX vocabulary/target support |
-| `lexer`, `cst`, `syntax` | Tokens, source-preserving structure, typed syntax |
-| `binding`, `semantic` | Symbol identity and declaration/call validation |
-| `resolved_ir` | Generated instructions, resolved modules, and checking |
-| `ptx_spec` | Instruction YAML and schema, data-only |
+| `ptx_frontend` | Interface umbrella linking resolved IR |
+| `common` | Interface utilities |
+| `base`, `lexer`, `cst`, `syntax` | Vocabulary/targets, tokens, lossless structure, typed syntax |
+| `binding`, `semantic` | Identities and declaration/call checks |
+| `resolved_ir` | Generated final instruction classes, module resolution/checking |
+| `ptx_spec` | Data-only instruction YAML, backend mapping and their schemas |
 
-C++ components export `ptx_frontend::<component>` targets. Link the highest
-layer you need and let its target dependencies bring the lower layers.
-`ptx_spec` is not a C++ library target. There is no installed `codegen` component.
-
-For a data consumer:
+C++ target names are `ptx_frontend::<component>` in installed and embedded
+builds. `fmt` and `magic_enum` must be discoverable by downstream CMake.
+There is no installed codegen component or `ptx_frontend_generate()` helper.
 
 ```cmake
-find_package(ptx_frontend CONFIG REQUIRED COMPONENTS ptx_spec)
+find_package(ptx_frontend 0.7.0 CONFIG REQUIRED COMPONENTS resolved_ir ptx_spec)
+target_link_libraries(your_target PRIVATE ptx_frontend::resolved_ir)
 message(STATUS "PTX specs: ${ptx_frontend_PTX_SPEC_DIR}")
-message(STATUS "PTX schema: ${ptx_frontend_PTX_SPEC_SCHEMA}")
+message(STATUS "Backend: ${ptx_frontend_PTX_CPP_BACKEND_SPEC}")
 ```
 
-For a C++ consumer, use `find_package(... COMPONENTS resolved_ir)` and link
-`ptx_frontend::resolved_ir`. Public fmt and magic_enum dependencies must be
-discoverable through the consumer's toolchain or search prefix. Installation
-does not bundle an independent compiler or dependency environment.
+For embedded builds use `add_subdirectory(path/to/ptx_frontend)`, then link
+the same public target. Set configuration options before that call.
 
-Source-tree integration is also supported:
+`BUILD_SHARED_LIBS` defaults to `OFF`. Setting it to `ON` builds the seven
+compiled components as shared libraries; common and the umbrella stay interfaces.
+Use separate build/install directories for static and shared modes. Static
+dependencies in shared libraries need position-independent code. Linux installs
+sibling-component `$ORIGIN` runtime paths; deployed third-party shared dependencies
+still require normal loader configuration. Windows shared builds are explicitly
+rejected, macOS shared builds remain unvalidated, and there is no stable ABI or
+SONAME guarantee. Rebuild consumers with matching headers/libraries/toolchain.
 
-```cmake
-add_subdirectory(path/to/ptx_frontend)
-target_link_libraries(your_target PRIVATE ptx_frontend::ptx_frontend)
-```
+## Hosted validation
 
-## Hosted CI responsibilities
+[Linux CI](https://github.com/endingly/ptx_frontend/blob/main/.github/workflows/linux-ci.yml)
+uses Clang 21 Debug and Release. The separately named
+[Python workflow](https://github.com/endingly/ptx_frontend/blob/main/.github/workflows/python-and-package-consumer.yml)
+runs formatting and Python unit tests; its filename is not a CMake preset or a
+promise of a separate C++ package lane. Installed consumer verification is a separate step in Linux CI. Consult workflow YAML for triggers and cache
+behavior rather than inferring validation from a cache hit.
 
-Pull-request validation and the full scheduled/manual validation path build
-Debug and Release and run their C++ tests, plus the separate Python and
-installed-package lane. Current hosted compiler coverage is Linux GCC; there
-is no implied GCC/Clang/platform matrix.
+ccache is optional. Benchmarks and Clang lexer/CST fuzzing are opt-in; their
+presence does not establish a sanitizer or fuzzing CI matrix.
 
-The main-branch cache-prewarm path builds both complete Debug and Release
-targets and runs the Debug full package-consumer acceptance test. It is not a
-duplicate full test run: it does not run the full C++ suites or Python tests.
-This is distinct from the smaller local integration-smoke preset above.
+## Detailed reference
 
-Debug, Release, and the Python/package lane have intentionally different cache
-roles. Cache keys depend on build configuration, toolchain, and dependency
-baseline; full revision pins and ccache statistics make behavior inspectable.
-Cache availability and hit rates are performance observations, not correctness
-gates or guaranteed results.
-
-## Optional tooling and troubleshooting
-
-ccache is optional and enabled when found. Missing ccache affects build speed,
-not frontend semantics. Fuzzing is a separate opt-in, Clang-oriented source-build
-path, not evidence of a default sanitizer or fuzzing CI matrix.
-
-If configuration cannot find dependencies, check `VCPKG_ROOT` and the selected
-toolchain first. If generation fails, inspect the Python dependency environment
-and specification diagnostics. If only an installed consumer fails, check the
-install prefix and dependency discovery rather than adding source-tree include
-paths to conceal a packaging problem.
+The [English component guide](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/cmake_components.md)
+and [中文组件指南](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/cmake_components.md)
+describe resource relocation, dependencies and generator boundaries.
+[Build measurements](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/build_scalability.md)
+are historical experiments with named inputs, not current performance guarantees.

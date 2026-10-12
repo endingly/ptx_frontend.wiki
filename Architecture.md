@@ -20,12 +20,12 @@ do not reconstruct source formatting from a semantic representation.
 use `PtxCstParser`, keep its CST, and call `lowerSyntaxModule()` or
 `lowerSyntaxInstruction()` explicitly.
 
-`resolved_ir::resolveModule()` integrates symbol binding and declaration
-semantics, resolves instructions, and invokes `checkModuleAvailability(ast,
-module)` before returning. That source-directed check uses the module's version
-and active target profile when available. Missing version information does not
-establish target validity. Standalone instruction tools must construct a
-`checker::Context` and check their resolved instructions separately.
+`PtxSyntaxParser` produces syntax; module resolution integrates binding and
+declaration semantics. `resolveModuleOnly()` stops before final checking;
+`resolveAndValidateModule()` requires complete source context;
+`resolveModule()` retains available-context compatibility behavior. Final
+validation checks the modeled rules, including target-independent constraints.
+See [entry point contracts](Resolved-IR-and-Checking).
 
 ## Ownership and lifetime
 
@@ -39,8 +39,9 @@ establish target validity. Standalone instruction tools must construct a
 | `ResolvedFunction::parameter_declarations` | Owns normalized parameter values and identities |
 
 After resolution, owned module metadata remains inspectable after the source
-text and AST are destroyed. Calling `checkModuleAvailability()` explicitly
-again requires the matching AST to read directives and instruction ranges.
+text and AST are destroyed. `validateModule(module)` rechecks owned source regions and declaration/operand
+identities without an AST. Its source-directed overload and the compatibility
+`checkModuleAvailability(ast, module)` wrapper require the matching AST.
 Do not pair a resolved module with an unrelated or reordered AST.
 
 Generated descriptors use static storage. Some explicit checker inputs, such
@@ -83,8 +84,10 @@ PTX YAML -> normalized Python model
                   generated C++ in resolved_ir
 ```
 
-One generated public header exposes opcode structures. Out-of-line generated
-implementations are compiled into the library, grouped by generation category.
+An aggregate public header and narrow per-opcode model headers expose exact
+final instruction classes. The generated catalogue owns named enum identities.
+Out-of-line implementation shards compile into the library; no outer
+`ResolvedInstruction` opcode union exists in the current public API.
 Consumers should not edit generated files or depend on private build paths.
 
 The Python model is described in [Python model and code generation](Python-Model-and-Code-Generation).
@@ -103,3 +106,12 @@ The Python model is described in [Python model and code generation](Python-Model
 
 Continue with [lexing and syntax](Lexing-and-Syntax) or
 [Resolved IR and checking](Resolved-IR-and-Checking).
+
+## Source-maintained reference
+
+- [English: resolved ir design](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/resolved_ir_design.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/resolved_ir_design.md)
+- [English: symbol binding design](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/symbol_binding_design.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/symbol_binding_design.md)
+
+These guides summarize the source contracts. Code and focused reproducible
+checks decide discrepancies; public APIs remain pre-1.0 and validation covers
+modeled rules. Historical evidence retains its original revision and scope.

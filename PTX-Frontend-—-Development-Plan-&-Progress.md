@@ -10,3 +10,7 @@ syntax, binding and declaration validation, and generated Resolved IR.
 
 The previous page remains available in Wiki Git history. This notice preserves
 the old page address without presenting obsolete instructions as current.
+
+For current technical topics use the [bilingual reference index](Instruction-Coverage-and-Targets#detailed-bilingual-references).
+Roadmap status is branch-verifiable planning evidence; this retired page does
+not assign current completion status or revive its former architecture.

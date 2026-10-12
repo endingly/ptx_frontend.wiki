@@ -78,3 +78,17 @@ intended diff, and distinguish a local commit from publication. Generated build
 outputs should not become hand-maintained canonical sources. Breaking changes
 to generated types or public metadata require clear migration guidance and
 consumer rebuilds.
+
+## Source-maintained reference
+
+- [English: code conventions](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/code_conventions.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/code_conventions.md)
+- [English: yaml instruction spec](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/yaml_instruction_spec.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/yaml_instruction_spec.md)
+
+These guides summarize the source contracts. Code and focused reproducible
+checks decide discrepancies; public APIs remain pre-1.0 and validation covers
+modeled rules. Historical evidence retains its original revision and scope.
+
+Keep README to background, build/install, use and licensing. Maintain detailed
+technical contracts in matching English/Chinese source references and link them
+from the Wiki. Update only changed facts; do not infer whole-family completion
+from issue closure, root counts or a successful example.

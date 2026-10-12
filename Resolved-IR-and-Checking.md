@@ -5,14 +5,25 @@ and an owned representation of module declarations. It removes many spelling
 choices while retaining source locations for diagnostics. It is not SSA,
 a control-flow graph, an execution model, or a backend instruction stream.
 
-## Module entry point
+## Module entry points
 
-Include `<ptx_frontend/resolved_ir/ptx_resolved_ir.hpp>` and call
-`ptx_frontend::resolved_ir::resolveModule(ast)` after parsing. Success returns
+Include `<ptx_frontend/resolved_ir/ptx_resolved_ir_resolution.hpp>` for
+module resolution and `<ptx_frontend/resolved_ir/ptx_resolved_ir.hpp>` for the
+aggregate generated instruction model. Success returns
 a `ResolvedModule`; failure returns module-resolution diagnostics with source
 ranges and messages. Binding and declaration errors prevent a successful result.
 
-The module contains symbols, functions, a source range, and
+| Entry point | Success contract for modeled forms |
+| --- | --- |
+| `resolveModuleOnly(ast)` | Binding, declarations, operand resolution and call ABI/staging pass; final instruction checks are not run. |
+| `resolveAndValidateModule(ast)` | Resolution and final validation pass with complete recognized version/target context for each region. |
+| `resolveModule(ast)` | Compatibility policy: resolution plus final checks where context is available; targetless fragments may succeed. |
+| `validateModule(ast, module, policy)` | Checks source correspondence and final rules; default policy requires complete context. |
+| `validateModule(module, policy)` | Rechecks owned declarations, identities, headers, operands, calls and source-region rules without an AST. Use after public IR mutation. |
+| `checkModuleAvailability(ast, module)` | Compatibility validation using available context; the historical name includes more than availability. |
+
+The module owns symbols, functions, ordered source-configuration regions,
+function/control contracts, consumed call tables, a source range, and
 `storage_declarations`. Each resolved function has its symbol identity, name,
 entry/prototype flags, instruction `body`, `label_positions`, source range,
 and `parameter_declarations`.
@@ -25,11 +36,17 @@ metadata retain distinctions that spelling alone cannot express.
 
 ## Generated instruction types
 
-The outer `ResolvedInstruction` variant selects an opcode-level type. An opcode
-may itself have generated alternatives for semantically distinct forms.
-Fixed properties can be represented by static members; dynamic properties are
-stored as values. Dispatch must respect the active variant, not assume a
-single operand shape for every spelling of an opcode.
+`ResolvedFunction::body` owns `std::unique_ptr<Instruction>` objects. Each
+semantic form is an exact final class with immutable `kind` and typed fields;
+there is no outer opcode variant or opcode owner wrapper. Use virtual
+instruction operations or `dynamic_cast` to the required final class. Copying
+a function clones instructions and owned metadata; moved functions retain
+instruction borrows until the object is destroyed or replaced.
+
+Narrow generated model headers are installed under `model/<category>/`.
+Include `ptx_instruction_catalogue.gen.hpp` when spelling the full named
+`Opcode`/`InstructionKind` enumerators. Their numeric values and generated
+layouts are not a stable binary ABI.
 
 `WithLocs<T>` pairs a value with source ranges. A default or fixed value can
 have no written source location. An empty location list does not mean that
@@ -71,23 +88,27 @@ provenance stays unknown; it is not inferred from a register's name.
 
 ## Availability checking
 
-`resolveModule()` already invokes `checkModuleAvailability(ast, module)`.
-Do not add a second identical pass merely to reproduce the normal module API.
-The public helper remains useful when explicitly rechecking with the matching
-syntax context; both its AST and resolved module must still be available.
+Source configuration is stored in ordered, owned regions, including version,
+exact target/options, address width and explicit/defaulted provenance. An omitted
+address size retains PTX's 32-bit default. A new unknown target clears the prior
+recognized context. Complete-context validation rejects missing context;
+compatibility validation checks contextualized regions. Owned validation does
+not require a live AST; source-directed validation additionally checks that its
+AST matches the resolved module.
 
-The helper uses the first parseable `.version` and updates target context from
-`.target` directives in module order. It rejects unknown catalog targets.
-Without a parseable ISA version, a valid target alone does not enable every
-availability check. Source directives therefore matter to what success proves.
+Resolution-only still checks declaration availability when source context is
+present. The final checker also owns target-independent instruction relationships,
+so resolution-only success is weaker than full modeled validation. Validation
+remains bounded: header/target, storage, and ABI validation have known follow-ups
+[#275](https://github.com/endingly/ptx_frontend/issues/275),
+[#276](https://github.com/endingly/ptx_frontend/issues/276),
+[#277](https://github.com/endingly/ptx_frontend/issues/277),
+[#278](https://github.com/endingly/ptx_frontend/issues/278), and
+[#279](https://github.com/endingly/ptx_frontend/issues/279).
+It does not certify every PTX directive or runtime launch constraint.
 
-The module pass covers generated instruction availability and selected
-directive/attribute checks, including supported ABI, resource, cluster,
-language, alias, and no-return cases. It is not a complete validator for every
-PTX directive or for runtime launch constraints.
-
-Standalone `resolveInstruction` or typed `resolve<T>` does not automatically
-apply this module pass. Use `resolved_ir::checker::check` with a
+Standalone `resolveInstruction` does not automatically
+apply this module pass. Use the instruction's virtual `check` operation with a
 `checker::Context` carrying the intended ISA, SM, target-family information,
 and source range when checking a standalone resolved instruction.
 
@@ -106,3 +127,12 @@ consumers when updating this pre-1.0 library.
 See [Parameters and storage](Parameters-and-Storage) for declaration metadata
 and [Instruction coverage and targets](Instruction-Coverage-and-Targets) for
 the limits of checker coverage.
+
+## Detailed contracts
+
+The maintained [English Resolved IR reference](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/resolved_ir_design.md)
+and [中文参考](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/resolved_ir_design.md)
+cover named/component vectors, scalar-element named-array indexing, call tables,
+owned revalidation, diagnostic boundaries, borrowed matrix views and tensor facts.
+These records describe static frontend checks; caller-supplied descriptor words
+do not prove live register values, protocol history, or GPU results.

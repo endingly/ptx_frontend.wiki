@@ -24,8 +24,11 @@ consumers should update and rebuild against a matching frontend revision.
 | Install components, run tests, or understand CI | [Build, install, and CI](Build-Install-and-CI) |
 | Contribute a narrowly defined frontend extension | [Development](Development) |
 
-These pages are self-contained guides to the current implementation. You do
-not need to consult a separate set of design documents to follow them.
+The Wiki is the entry point for technical guides. Detailed contracts and evidence
+remain in version-controlled [English](https://github.com/endingly/ptx_frontend/tree/main/docs/us-en)
+and [中文](https://github.com/endingly/ptx_frontend/tree/main/docs/zh-han) references,
+linked from each guide. Source code and reproducible checks decide discrepancies;
+Wiki prose and historical measurements do not independently establish support.
 
 ## What the frontend provides
 
@@ -62,9 +65,10 @@ lowering are downstream concerns. Declaration byte sizes are not packed ABI
 offsets or allocated addresses.
 
 The specification baseline is PTX ISA 9.3, but implementation coverage is
-intentionally narrower. The FMA family has an explicitly modelled 16-variant
-contract; most other modern instruction families are supported only in
-selected forms. See [coverage and targets](Instruction-Coverage-and-Targets).
+form-specific. Current models include common scalar/memory operations, TMA,
+warp matrix and WGMMA, Tensor Memory/TCGEN05 MMA, multimem, Fabric/CFT,
+texture, surface, stack and video families. Known missing forms and conditional
+runtime obligations remain; an opcode-root count does not establish completeness. See [coverage and targets](Instruction-Coverage-and-Targets).
 
 ## Project
 

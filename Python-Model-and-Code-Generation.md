@@ -6,7 +6,7 @@ model API and the source-only generator are intentionally different contracts.
 
 ## Install and read the model
 
-From a source checkout, install into a virtual environment:
+Use Python 3.14 or newer. From a source checkout, install into a virtual environment:
 
 ```sh
 python3 -m venv .venv
@@ -18,19 +18,19 @@ package namespace, `ptx_frontend`, rather than assuming the source directory
 layout is its import layout.
 
 ```python
-from ptx_frontend.spec import load_packaged_spec_database
+from ptx_frontend.spec.database import load_packaged_spec_database
 
 database = load_packaged_spec_database()
 print("instruction records:", len(database.instructions))
 ```
 
-The public exports include `PtxSpecDatabase`, `InstructionSpec`, `VariantSpec`,
-`discover_spec_files`, `load_spec_database`, and
-`load_packaged_spec_database`. To load an external instruction directory:
+The database module provides `CodegenDatabase`, `discover_spec_files`,
+`load_spec_database`, and `load_packaged_spec_database`; `InstructionSpec` and
+`VariantSpec` are in `ptx_frontend.spec.model`. To load an external instruction directory:
 
 ```python
 from pathlib import Path
-from ptx_frontend.spec import load_spec_database
+from ptx_frontend.spec.database import load_spec_database
 
 database = load_spec_database(spec_dir=Path("/path/to/ptx_spec"))
 ```
@@ -42,15 +42,15 @@ validate a PTX source module.
 
 ## Frontend generation
 
-For source builds, CMake invokes `python/scripts/gen_all.py`. Configuration
+For source builds, CMake invokes `python -m ptx_frontend.code_gen`. Configuration
 enumerates generated outputs; build rules generate them in the build tree.
 The generator combines the normalized instruction model with the frontend's
 C++ backend mapping.
 
-Outputs include the public Resolved IR header, value-domain support, runtime
-lookup tables, dispatch, category implementations, syntax/resolved descriptors,
-and checker descriptors. These outputs must agree on tags, field types,
-variant ordering, and operand interpretation.
+Outputs include aggregate and narrow final-class model headers, catalogue
+identities, value-domain support, dispatch, sharded implementations, syntax/resolved
+descriptors and checker descriptors. These outputs must agree on tags, field types,
+semantic identities, and operand interpretation.
 
 Use the CMake build to regenerate and compile the affected outputs. Do not
 hand-edit build-tree generated files or add them as a second source of truth.
@@ -59,10 +59,11 @@ failure, which is why both Python and C++ verification matter.
 
 ## Public versus source-only interfaces
 
-The installed Python API is the reusable model and its resources. Some
-`ptx_frontend.code_gen` modules remain implementation or compatibility pieces;
-their presence does not turn the private `_frontend` generators into a stable
-installed interface.
+The installed Python API is the reusable model and its resources. The wheel also packages deterministic generator implementation modules
+(`cli`, `context`, `plan`, `emit`), but excludes private `_frontend` and
+repository corpus tools. Their availability is not a stable downstream generator
+contract. The source build uses `PTX_FRONTEND_CODEGEN_JOBS` (default 6) for
+artifact emission; parallel execution preserves deterministic output bytes.
 
 There is no supported installed generator CLI, CMake `codegen` component, or
 `ptx_frontend_generate()` helper. Build this frontend from its source tree when
@@ -79,3 +80,12 @@ depending on source/build-tree paths.
 
 For the maintained commands and their different scopes, see [Build, install,
 and CI](Build-Install-and-CI).
+
+## Source-maintained reference
+
+- [English: python generator model](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/python_generator_model.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/python_generator_model.md)
+- [English: cmake components](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/cmake_components.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/cmake_components.md)
+
+These guides summarize the source contracts. Code and focused reproducible
+checks decide discrepancies; public APIs remain pre-1.0 and validation covers
+modeled rules. Historical evidence retains its original revision and scope.

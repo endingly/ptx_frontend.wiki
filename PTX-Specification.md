@@ -8,11 +8,14 @@ PTX manual into an executable specification.
 ## Files and responsibilities
 
 The source instruction YAML files live in
-`python/code_gen/resources/ptx_spec/`, grouped by instruction category. Their
+`instructions/ptx_spec/`, grouped by instruction category. Their
 schema is `ptx-instr-v1.schema.yaml`. The source build's C++-specific mapping is
 `instructions/ptx_cpp_backend_spec/ptx_frontend.yaml`, validated by
-`ptx-cpp-backend-v1.schema.yaml`. A packaged resource copy is not the source
-build's canonical mapping input.
+`ptx-cpp-backend-v2.schema.yaml`. Python resource defaults are under
+`python/src/ptx_frontend/spec/resources/`, including the instruction YAML,
+backend mapping and both schemas. The tracked `instructions` symlink aliases that resource directory; these
+source spellings identify the same files. Installed CMake data and wheel
+resources are copies prepared by packaging.
 
 | Layer | Owns |
 | --- | --- |
@@ -62,7 +65,9 @@ The CMake `ptx_spec` component is data-only. It installs the instruction YAML
 and schema under the package's configured data directory, normally
 `share/ptx_frontend`. The package exposes
 `ptx_frontend_PTX_SPEC_DIR` and `ptx_frontend_PTX_SPEC_SCHEMA` to consumers.
-It does not install a C++ generator component or the private backend mapping.
+It also installs the backend mapping and v2 schema, exported as
+`ptx_frontend_PTX_CPP_BACKEND_SPEC` and `ptx_frontend_PTX_CPP_BACKEND_SCHEMA`.
+There is no installed C++ generator component.
 
 The Python wheel ships reusable models and packaged resources. Consumers can
 load those resources directly without a source checkout or invoking code
@@ -76,3 +81,12 @@ differs: semantics, syntax, operand layout, binding, or availability. Update
 only the layers that own those differences. Test valid forms, nearby invalid
 combinations, and version/target boundaries. Never edit generated C++ as the
 canonical fix; the next build will regenerate it.
+
+## Source-maintained reference
+
+- [English: yaml instruction spec](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/yaml_instruction_spec.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/yaml_instruction_spec.md)
+- [English: python generator model](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/python_generator_model.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/python_generator_model.md)
+
+These guides summarize the source contracts. Code and focused reproducible
+checks decide discrepancies; public APIs remain pre-1.0 and validation covers
+modeled rules. Historical evidence retains its original revision and scope.

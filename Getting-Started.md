@@ -6,7 +6,7 @@ owned Resolved IR. It does not execute PTX or produce GPU machine code.
 ## Build prerequisites
 
 Use CMake 3.28 or newer, Ninja, a compiler and standard library supporting
-C++23 (including `std::expected`), Python with pip, Flex, and clang-format.
+C++23 (including `std::expected`), Python 3.14 or newer with pip, Flex (clang-format is needed for formatting checks).
 The supplied Linux presets select `/usr/bin/gcc` and `/usr/bin/g++` and use
 the vcpkg toolchain from `VCPKG_ROOT`. The manifest supplies C++ dependencies,
 including fmt, magic_enum, and GoogleTest for tests.
@@ -23,9 +23,10 @@ ctest --preset ci-linux-gcc-debug --output-on-failure
 cmake --install out/build/ci-linux-gcc-debug
 ```
 
-The preset installs into `out/install/ci-linux-gcc-debug`. Python and installed
-package acceptance tests have a separate preset; see [Build, install, and
-CI](Build-Install-and-CI). A CUDA toolkit is not required to parse the example.
+The preset installs into `out/install/ci-linux-gcc-debug`. Run Python tests
+separately; the installed public API consumer runs in a separate Clang Debug
+Linux CI step. See [Build, install, and CI](Build-Install-and-CI).
+A CUDA toolkit is not required to parse the example.
 
 ## Create a consumer
 
@@ -46,6 +47,7 @@ Put this in `main.cpp`:
 #include <iostream>
 #include <string_view>
 #include <ptx_frontend/resolved_ir/ptx_resolved_ir.hpp>
+#include <ptx_frontend/resolved_ir/ptx_resolved_ir_resolution.hpp>
 #include <ptx_frontend/syntax/ptx_syntax_parser.hpp>
 
 /** Parse and resolve one module, reporting frontend diagnostics. */
@@ -68,7 +70,7 @@ int main() {
     return 1;
   }
 
-  auto module = ptx_frontend::resolved_ir::resolveModule(*ast);
+  auto module = ptx_frontend::resolved_ir::resolveAndValidateModule(*ast);
   if (!module) {
     for (const auto& diagnostic : module.error())
       std::cerr << diagnostic.message << '\n';
@@ -97,8 +99,8 @@ illustrates resolution, not dataflow validation or an executable kernel design.
 
 `parseModule()` may return a recovered AST together with diagnostics. The
 example deliberately rejects either a missing AST or any syntax diagnostic.
-`resolveModule()` runs binding, declaration checks, instruction resolution,
-metadata construction, and module availability checking before succeeding.
+`resolveAndValidateModule()` runs binding, declaration checks, instruction resolution,
+metadata construction, and final modeled validation with required source context.
 
 The `.version` and `.target` directives provide the availability context.
 Omitting that context is not a way to certify a module for a GPU: checks that
@@ -107,4 +109,5 @@ contract; see [Resolved IR and checking](Resolved-IR-and-Checking).
 
 The AST owns its required spellings independently of the CST. Resolved module
 metadata also owns its values; it is not a collection of borrowed AST nodes.
-Keep the matching AST when explicitly repeating source-directed checking.
+Use `validateModule(module)` for owned revalidation after source/AST release;
+the source-directed overload additionally requires the matching AST.
