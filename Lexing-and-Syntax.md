@@ -139,9 +139,12 @@ equate a tokenized opcode with [Resolved IR support](Instruction-Coverage-and-Ta
 
 ## Source-maintained reference
 
+The coverage reference below is grouped under `converage/` and pinned to
+published documentation revision [`73eebfe`](https://github.com/endingly/ptx_frontend/commit/73eebfe1fb46ae111736726fde287dee960e7708).
+
 - [English: lexer design](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/lexer_design.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/lexer_design.md)
 - [English: syntax ast design](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/syntax_ast_design.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/syntax_ast_design.md)
-- [English: syntax coverage](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/syntax_coverage.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/syntax_coverage.md)
+- [English: syntax coverage](https://github.com/endingly/ptx_frontend/blob/73eebfe1fb46ae111736726fde287dee960e7708/docs/us-en/converage/syntax_coverage.md) · [中文](https://github.com/endingly/ptx_frontend/blob/73eebfe1fb46ae111736726fde287dee960e7708/docs/zh-han/converage/syntax_coverage.md)
 
 These guides summarize the source contracts. Code and focused reproducible
 checks decide discrepancies; public APIs remain pre-1.0 and validation covers
