@@ -1,16 +1,16 @@
 # This development plan has been retired
 
-This page described an earlier C++20, template-based IR design and is no longer
-an accurate guide to the project. Its old implementation and progress claims
-have been superseded, not carried forward as current promises.
+This page preserves the old Wiki address. Its earlier C++20/template-based IR
+design and milestone claims are historical and do not assign current completion
+status or authorize further work.
 
-Start at the new [Wiki home](Home), then read [Getting started](Getting-Started)
-or [Architecture](Architecture). The current frontend uses C++23, source-preserving
-syntax, binding and declaration validation, and generated Resolved IR.
+Start at [Home](Home) or [Development](Development). Current published work is
+tracked through [Issues](https://github.com/endingly/ptx_frontend/issues) and
+[Milestones](https://github.com/endingly/ptx_frontend/milestones). The
+[SDK support contract](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md) is the sole current authority for supported forms
+and retained limitations; the SDK remains pre-1.0 at version `0.8.0`.
 
-The previous page remains available in Wiki Git history. This notice preserves
-the old page address without presenting obsolete instructions as current.
-
-For current technical topics use the [bilingual reference index](Instruction-Coverage-and-Targets#detailed-bilingual-references).
-Roadmap status is branch-verifiable planning evidence; this retired page does
-not assign current completion status or revive its former architecture.
+The former source roadmap is archived in
+[`docs/deprecated/project_roadmap.v2.md`](https://github.com/endingly/ptx_frontend/blob/main/docs/deprecated/project_roadmap.v2.md).
+Previous versions of this Wiki page remain in Wiki Git history. Neither history
+nor archived plans replace current source contracts and reproducible checks.

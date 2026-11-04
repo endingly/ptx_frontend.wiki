@@ -1,4 +1,4 @@
-[Home](Home)
+[Home · 0.8.0](Home)
 
 **Use the frontend**
 
@@ -20,7 +20,8 @@
 - [Python model and code generation](Python-Model-and-Code-Generation)
 - [Development](Development)
 
-**Detailed reference and history**
+**Current support and detailed reference**
 
+- [SDK support contract](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md)
 - [Bilingual source contracts](Instruction-Coverage-and-Targets#detailed-bilingual-references)
-- [Retired development plan](PTX-Frontend-—-Development-Plan-&-Progress)
+- [Planning and history](Development#planning-and-history)

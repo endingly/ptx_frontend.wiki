@@ -82,25 +82,21 @@ An AST identifier is not yet classified as a register, symbol, function, or
 label. The AST also does not select an instruction variant or enforce target
 availability.
 
-## Supported module structure
+<a id="supported-module-structure"></a>
 
-| Construct | Representation and current boundary |
-| --- | --- |
-| `.version`, `.target`, `.address_size` | Typed module syntax; target checking is a later operation |
-| `.entry`, `.func` | Definitions, device prototypes, supported qualifiers, structured formals, and supported header suffixes |
-| Variables | State space, linkage, alignment, vector/base type, parameterized names, arrays, and supported initializers |
-| Nested blocks | Ordered body items and source ranges; later binding introduces lexical scopes |
-| `.file`, `.loc` | Structured debug fields and a separate debug-identity binding path |
-| `.section` | Matched braces and raw DWARF payload; full payload typing is not implemented |
-| `.pragma` | Nonempty string lists at supported module/header/body positions; no backend interpretation |
-| Entry resources | `.maxnreg`, `.maxntid`, `.reqntid`, `.minnctapersm`, `.reqnctapercluster`, `.explicitcluster`, `.maxclusterrank` |
-| Control metadata | Function-local `.callprototype`, `.calltargets`, `.branchtargets` |
+## Module structure
 
-Supported newer syntax includes entry `.blocksareclusters`, `.language`,
-same-module `.alias`, `.func` ABI suffixes, and narrowly modelled
-`.attribute(.managed/.unified)` forms. These are not blanket support for all
-backend/linker directive semantics. `.common`, `.maxnctapersm`, `.sreg`, and
-`.tex` remain explicitly unsupported parser forms.
+The CST/AST represent ordered module items, entry/functions, declarations,
+nested blocks, debug metadata, pragmas and structured control-flow metadata.
+Parsing these structures does not establish directive semantics, instruction
+availability or runtime behavior. Debug sections preserve owned typed values
+where modeled; they do not decode or authenticate DWARF.
+
+For exact productions, directive registry entries, historical windows and
+reference-qualified exclusions, use [source grammar](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md#syntax-coverage),
+[lexical forms](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md#lexer-design) and [CST/AST syntax](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md#syntax-ast-design).
+These references include historical debug serialization and legacy declaration
+forms with their exact version and context conditions.
 
 ## Calls and branches are structured operands
 
@@ -139,13 +135,12 @@ equate a tokenized opcode with [Resolved IR support](Instruction-Coverage-and-Ta
 
 ## Source-maintained reference
 
-The coverage reference below is grouped under `converage/` and pinned to
-published documentation revision [`73eebfe`](https://github.com/endingly/ptx_frontend/commit/73eebfe1fb46ae111736726fde287dee960e7708).
-
 - [English: lexer design](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/lexer_design.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/lexer_design.md)
 - [English: syntax ast design](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/syntax_ast_design.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/syntax_ast_design.md)
-- [English: syntax coverage](https://github.com/endingly/ptx_frontend/blob/73eebfe1fb46ae111736726fde287dee960e7708/docs/us-en/converage/syntax_coverage.md) · [中文](https://github.com/endingly/ptx_frontend/blob/73eebfe1fb46ae111736726fde287dee960e7708/docs/zh-han/converage/syntax_coverage.md)
+- [Current syntax support (English and 中文 readers)](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md#syntax-coverage)
 
-These guides summarize the source contracts. Code and focused reproducible
-checks decide discrepancies; public APIs remain pre-1.0 and validation covers
-modeled rules. Historical evidence retains its original revision and scope.
+The [SDK support contract](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md) is the sole maintained authority for current
+syntax, operation/type/target restrictions and retained limitations, for both
+English and Chinese readers. These design references explain APIs, ownership,
+algorithms and evidence. Public APIs remain pre-1.0; historical evidence keeps
+its original revision and scope.

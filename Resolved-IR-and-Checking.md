@@ -92,20 +92,17 @@ Source configuration is stored in ordered, owned regions, including version,
 exact target/options, address width and explicit/defaulted provenance. An omitted
 address size retains PTX's 32-bit default. A new unknown target clears the prior
 recognized context. Complete-context validation rejects missing context;
-compatibility validation checks contextualized regions. Owned validation does
+compatibility validation defers checks that need absent facts while still
+rejecting independently known malformed facts. Unknown explicit profiles are
+diagnosed as `UnknownTarget`. Owned validation does
 not require a live AST; source-directed validation additionally checks that its
 AST matches the resolved module.
 
 Resolution-only still checks declaration availability when source context is
 present. The final checker also owns target-independent instruction relationships,
 so resolution-only success is weaker than full modeled validation. Validation
-remains bounded: header/target, storage, and ABI validation have known follow-ups
-[#275](https://github.com/endingly/ptx_frontend/issues/275),
-[#276](https://github.com/endingly/ptx_frontend/issues/276),
-[#277](https://github.com/endingly/ptx_frontend/issues/277),
-[#278](https://github.com/endingly/ptx_frontend/issues/278), and
-[#279](https://github.com/endingly/ptx_frontend/issues/279).
-It does not certify every PTX directive or runtime launch constraint.
+remains a bounded static contract. See [validation and missing context](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md#validation-and-context)
+and [retained limitations](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md#retained-limitations) for the current boundary.
 
 Standalone `resolveInstruction` does not automatically
 apply this module pass. Use the instruction's virtual `check` operation with a
@@ -136,3 +133,8 @@ cover named/component vectors, scalar-element named-array indexing, call tables,
 owned revalidation, diagnostic boundaries, borrowed matrix views and tensor facts.
 These records describe static frontend checks; caller-supplied descriptor words
 do not prove live register values, protocol history, or GPU results.
+
+For current scalar, packed and vector source permissions, use the
+[source-producer guide](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md#current-source-producers). Register carrier,
+logical type, numeric conversion and exact-word preservation are distinct;
+a valid current IR payload does not itself admit a source spelling.

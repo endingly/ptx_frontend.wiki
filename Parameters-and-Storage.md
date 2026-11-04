@@ -10,7 +10,8 @@ memory, assign packed ABI offsets, link modules, or choose runtime addresses.
 supported `.param` declarations. Entries appear in return-parameter order,
 then input-parameter order, then lexical body-local order (including nested
 blocks). The roles are `EntryInput`, `DeviceInput`, `DeviceReturn`, and
-`BodyLocal`.
+`BodyLocal`, plus `LegacyEntryInput` for historical PTX 1.0–1.3 entry-body
+inputs. Lexical order does not assign launch slots.
 
 Each entry records symbol and scope identity, role, scalar type, alignment,
 whether alignment was explicit, vector width, array extents, optional byte
@@ -20,48 +21,32 @@ not zero. Scalar declarations have no array axes.
 This collection does not include `.reg` formals or turn `.callprototype`
 metadata into storage declarations. Function/call signatures have their own
 representation. The former entry-only parameter API has been removed; callers
-that need kernel inputs should filter by `EntryInput` and rebuild.
+that need header kernel inputs should filter by `EntryInput`; historical body
+inputs use `LegacyEntryInput`. Rebuild callers when updating the public model.
+
+Opaque entry inputs are separate `ResolvedFunction::opaque_entry_parameters`
+records. They retain name identity, kind, explicit alignment and axes without
+inventing scalar ABI bytes. Their positions remain part of the full function
+input signature. Owned validation rejoins signature formals with declaration
+records and binding identities after source/AST release.
 
 ### Shape, alignment, and availability
 
-Supported scalar declaration types include signed/unsigned 8/16/32/64-bit
-integers, `.b8/.b16/.b32/.b64/.b128`, and `.f16/.f32/.f64`. Instruction support
-for a type does not automatically make it a valid parameter declaration type:
-predicate, opaque, and unsupported packed declaration types are rejected.
+Keep scalar type, vector width, array axes, parameter role and pointer metadata
+separate. Unknown extents remain unknown, and pointee alignment is distinct
+from object alignment. Checked logical byte extents do not publish packed
+physical ABI offsets.
 
-Entry parameters support scalar or one-dimensional array shapes, not vector
-or multidimensional declarations. Body-local parameters may have multiple
-array axes but not vector declarations. A final device input `.param .b8[]`
-has a supported unsized form, requiring PTX 6.0 and SM 30; its unknown axis
-and byte extent remain explicit. This is not general permission for unsized
-parameters elsewhere.
+Use [parameter declarations](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md#parameter-declarations) for exact admitted
+types/shapes, pointer conditions, historical entry-body inputs, version/target
+windows and logical size limits. The [retained boundaries](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md#parameter-declarations--retained-boundaries-and-normative-classification)
+distinguish these checks from physical launch packing. Instruction type support
+alone does not grant the same parameter declaration type.
 
-Alignment must be a positive power of two; omitted alignment uses the natural
-default. Extent multiplication is checked for overflow. Body-local `.param`
-initializers, unsized shapes, and parameterized groups are not supported.
-Entry-header parameters require PTX 1.4; device/body `.param` support starts
-at PTX 2.0 and SM 20.
+<a id="entry-parameter-size-limits"></a>
 
-Entry-only `.ptr` metadata requires PTX 2.2 and a scalar `.u32` or `.u64`
-declaration. Its pointee space can be `.const`, `.global`, `.local`, `.shared`,
-or omitted generic space. Pointee alignment defaults to four bytes and is
-distinct from the parameter object's storage alignment. These annotations
-describe a pointer contract, not a runtime pointer value.
-
-### Entry parameter size limits
-
-When the ISA version and extents are known, validation accounts for alignment
-padding between entry parameters and checks the declared block against:
-
-| PTX ISA version | Maximum bytes |
-| --- | ---: |
-| 1.4 | 256 |
-| 1.5 through 8.0 | 4,352 |
-| 8.1 and later | 32,764 |
-
-These are checked ISA declaration limits, not a driver allocation API or a
-promise to publish packed offsets. Missing version information cannot prove
-a version-specific violation.
+Logical size limits and historical windows are listed in the canonical
+[parameter contract](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md#parameter-declarations--alignment-pointers-and-size).
 
 ## Storage declarations
 
@@ -102,10 +87,15 @@ For `.b128`, integer expressions are evaluated in the supported signed/unsigned
 zero-extend, so `-1` and `-1U` need not have the same upper word. This is an
 explicit frontend policy, not a claim of GPU execution validation.
 
-Supported floating initializers include `.f32/.f64` literals with signs and
-parentheses, not arbitrary compound floating-point constant expressions.
-Opaque declarations are restricted to supported module-level scalar `.global`
-forms; the frontend does not invent field assignments or a physical byte size.
+Floating initializers retain the supported binary64 expression evaluation,
+including restricted compound arithmetic and conditional expressions. See the
+[initializer contract](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md#storage-declarations--initializers)
+for exact operations and conversion boundaries.
+
+Opaque storage records preserve supported array shapes and typed named-member
+initialization without assigning a physical byte size. See the
+[texture and opaque-resource contract](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md#texture-coverage)
+for exact declaration and initializer forms.
 
 ## Consumer responsibilities
 
@@ -119,10 +109,13 @@ semantics](Binding-and-Semantics) to understand identity and call contracts.
 - [English: parameter declarations](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/parameter_declarations.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/parameter_declarations.md)
 - [English: storage declarations](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/storage_declarations.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/storage_declarations.md)
 
-These guides summarize the source contracts. Code and focused reproducible
-checks decide discrepancies; public APIs remain pre-1.0 and validation covers
-modeled rules. Historical evidence retains its original revision and scope.
+The [SDK support contract](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md) is the sole maintained authority for current
+syntax, operation/type/target restrictions and retained limitations, for both
+English and Chinese readers. These design references explain APIs, ownership,
+algorithms and evidence. Public APIs remain pre-1.0; historical evidence keeps
+its original revision and scope.
 
-Known header/target, storage and ABI validation follow-ups are linked from
-[Resolved IR and checking](Resolved-IR-and-Checking). Owned metadata and checked
-byte extents do not imply exhaustive ABI validation or allocated runtime layout.
+Exact initializer forms, relocations and storage restrictions are maintained in
+[resolved storage declarations](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md#storage-declarations). Absolute fixed
+variable placement retains an adopted reference gap; no determinate production
+or allocator is claimed. Owned metadata does not assign runtime layout.

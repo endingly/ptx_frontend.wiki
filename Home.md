@@ -1,12 +1,20 @@
 # PTX Frontend
 
-PTX Frontend is an experimental **C++23 library for parsing and analysing a
-deliberately limited subset of NVIDIA PTX**. It turns source text into a
+PTX Frontend **0.8.0** is a pre-1.0 **C++23 library for parsing and analysing
+NVIDIA PTX**. It turns source text into a
 source-preserving concrete syntax tree, a typed syntax AST, bound declarations,
 and generated Resolved IR with target-aware checking.
 
-The project is **pre-1.0**. Public C++ APIs and generated types may change;
-consumers should update and rebuild against a matching frontend revision.
+The [0.8.0 release](https://github.com/endingly/ptx_frontend/releases/tag/v0.8.0)
+provides the Python wheel and a source tag for C++ builds. The C++ package and
+Python wheel are both version `0.8.0`; CMake uses `SameMinorVersion` compatibility.
+Public APIs, generated layouts, enum ordinals and binary ABI remain unfrozen;
+rebuild consumers with matching headers, libraries and toolchain.
+
+The [SDK support contract](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md) is the **single maintained authority** for
+current supported syntax, operations, type/target restrictions and retained
+limitations. The baseline is the archived CUDA 13.3 / PTX ISA 9.3 manual and
+default PTX ABI. This Wiki explains use and links that contract.
 
 ## Start here
 
@@ -24,8 +32,8 @@ consumers should update and rebuild against a matching frontend revision.
 | Install components, run tests, or understand CI | [Build, install, and CI](Build-Install-and-CI) |
 | Contribute a narrowly defined frontend extension | [Development](Development) |
 
-The Wiki is the entry point for technical guides. Detailed contracts and evidence
-remain in version-controlled [English](https://github.com/endingly/ptx_frontend/tree/main/docs/us-en)
+The Wiki is the entry point for technical guides. Detailed API/design references
+and reproducible evidence remain in version-controlled [English](https://github.com/endingly/ptx_frontend/tree/main/docs/us-en)
 and [中文](https://github.com/endingly/ptx_frontend/tree/main/docs/zh-han) references,
 linked from each guide. Source code and reproducible checks decide discrepancies;
 Wiki prose and historical measurements do not independently establish support.
@@ -52,23 +60,21 @@ PTX source -> lexer -> CST -> Syntax AST
                        target-aware checking
 ```
 
-## What it does not promise
+<a id="what-it-does-not-promise"></a>
 
-This is not a complete PTX ISA implementation, PTX assembler, GPU simulator,
-or machine-code backend. Parsing an opcode spelling is not evidence that all
-of its variants resolve or check. A successfully checked module does not
-establish runtime correctness, cross-thread protocol correctness, physical-GPU
-translation compatibility, or launch feasibility.
+## Interpreting results
 
-CFG/SSA construction, optimization, execution, memory allocation, and backend
-lowering are downstream concerns. Declaration byte sizes are not packed ABI
-offsets or allocated addresses.
+Parsing, resolving, and final checking are distinct operations. A successful
+static check proves its modeled predicates, not GPU numerical results, runtime
+synchronization, physical addresses, launch feasibility, physical ABI packing or
+cross-object linking. Owned IR can be revalidated after source/AST release;
+mutated public records need validation before consumption.
 
-The specification baseline is PTX ISA 9.3, but implementation coverage is
-form-specific. Current models include common scalar/memory operations, TMA,
-warp matrix and WGMMA, Tensor Memory/TCGEN05 MMA, multimem, Fabric/CFT,
-texture, surface, stack and video families. Known missing forms and conditional
-runtime obligations remain; an opcode-root count does not establish completeness. See [coverage and targets](Instruction-Coverage-and-Targets).
+Use [coverage and targets](Instruction-Coverage-and-Targets) to navigate exact
+forms and the retained reference interpretations. An opcode inventory or passing
+example cannot enlarge the [support contract](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md#reading-this-contract).
+CFG/SSA construction, optimization, execution, allocation and backend lowering
+remain downstream concerns.
 
 ## Project
 

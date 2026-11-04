@@ -14,10 +14,10 @@ configuration also requires LLD (CI installs lld-21).
 
 ```sh
 cmake --workflow --preset ci-linux-clang-debug
-cmake --workflow --preset ci-linux-clang-release
 ```
 
-Each workflow configures, builds and runs its CTest preset. Test presets
+Each workflow configures, builds and runs its CTest preset. The example selects
+Debug. Test presets
 exclude `python_test`. Linux CI separately builds/runs the installed public API
 consumer after CTest for the Clang Debug preset. Run Python tests separately after installing requirements:
 
@@ -48,12 +48,16 @@ serially. There are no `ci-python-and-package-consumer` or
 | `resolved_ir` | Generated final instruction classes, module resolution/checking |
 | `ptx_spec` | Data-only instruction YAML, backend mapping and their schemas |
 
+The C++ package and Python wheel versions are `0.8.0`; installed CMake package
+selection uses `SameMinorVersion`. The release ships a Python wheel; build the
+C++ SDK from the tagged source as shown in [Getting started](Getting-Started).
+
 C++ target names are `ptx_frontend::<component>` in installed and embedded
 builds. `fmt` and `magic_enum` must be discoverable by downstream CMake.
 There is no installed codegen component or `ptx_frontend_generate()` helper.
 
 ```cmake
-find_package(ptx_frontend 0.7.0 CONFIG REQUIRED COMPONENTS resolved_ir ptx_spec)
+find_package(ptx_frontend 0.8.0 CONFIG REQUIRED COMPONENTS resolved_ir ptx_spec)
 target_link_libraries(your_target PRIVATE ptx_frontend::resolved_ir)
 message(STATUS "PTX specs: ${ptx_frontend_PTX_SPEC_DIR}")
 message(STATUS "Backend: ${ptx_frontend_PTX_CPP_BACKEND_SPEC}")
@@ -67,9 +71,11 @@ compiled components as shared libraries; common and the umbrella stay interfaces
 Use separate build/install directories for static and shared modes. Static
 dependencies in shared libraries need position-independent code. Linux installs
 sibling-component `$ORIGIN` runtime paths; deployed third-party shared dependencies
-still require normal loader configuration. Windows shared builds are explicitly
-rejected, macOS shared builds remain unvalidated, and there is no stable ABI or
-SONAME guarantee. Rebuild consumers with matching headers/libraries/toolchain.
+still require normal loader configuration. Platform support and retained
+limitations are recorded in the
+[source component guide](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/cmake_components.md#static-and-shared-libraries).
+The SDK remains pre-1.0, with unfrozen public/generated layouts and binary ABI;
+rebuild consumers with matching headers, libraries and toolchain.
 
 ## Hosted validation
 

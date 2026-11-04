@@ -49,6 +49,11 @@ as capability and family-feature spans, are views rather than owning vectors;
 keep custom backing storage alive during checks. Built-in target profiles use
 static catalog data.
 
+Public IR records are mutable. Revalidation checks the current owned records;
+it cannot authenticate source history that has been erased. Supplying an AST
+adds a correspondence check against that exact source structure. Keep the
+chosen validation policy explicit when a tool constructs or edits IR.
+
 ## Source locations and diagnostics
 
 `SourceRange` is a half-open range with one-based line and column positions.
@@ -112,6 +117,8 @@ Continue with [lexing and syntax](Lexing-and-Syntax) or
 - [English: resolved ir design](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/resolved_ir_design.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/resolved_ir_design.md)
 - [English: symbol binding design](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/symbol_binding_design.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/symbol_binding_design.md)
 
-These guides summarize the source contracts. Code and focused reproducible
-checks decide discrepancies; public APIs remain pre-1.0 and validation covers
-modeled rules. Historical evidence retains its original revision and scope.
+The [SDK support contract](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md) is the sole maintained authority for current
+syntax, operation/type/target restrictions and retained limitations, for both
+English and Chinese readers. These design references explain APIs, ownership,
+algorithms and evidence. Public APIs remain pre-1.0; historical evidence keeps
+its original revision and scope.

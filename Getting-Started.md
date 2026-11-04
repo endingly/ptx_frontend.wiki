@@ -7,13 +7,17 @@ owned Resolved IR. It does not execute PTX or produce GPU machine code.
 
 Use CMake 3.28 or newer, Ninja, a compiler and standard library supporting
 C++23 (including `std::expected`), Python 3.14 or newer with pip, Flex (clang-format is needed for formatting checks).
-The supplied Linux presets select `/usr/bin/gcc` and `/usr/bin/g++` and use
+The GCC preset used below selects `/usr/bin/gcc` and `/usr/bin/g++` and uses
 the vcpkg toolchain from `VCPKG_ROOT`. The manifest supplies C++ dependencies,
 including fmt, magic_enum, and GoogleTest for tests.
 
-From the source checkout, with `VCPKG_ROOT` pointing to your vcpkg checkout:
+For the published C++ source, start from the `v0.8.0` tag in a new checkout.
+Initialize vcpkg separately and replace its path below:
 
 ```sh
+git clone --branch v0.8.0 https://github.com/endingly/ptx_frontend.git
+cd ptx_frontend
+export VCPKG_ROOT=/path/to/vcpkg
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 source .venv/bin/activate
@@ -26,7 +30,10 @@ cmake --install out/build/ci-linux-gcc-debug
 The preset installs into `out/install/ci-linux-gcc-debug`. Run Python tests
 separately; the installed public API consumer runs in a separate Clang Debug
 Linux CI step. See [Build, install, and CI](Build-Install-and-CI).
-A CUDA toolkit is not required to parse the example.
+A CUDA toolkit is not required to parse the example. C++ consumers build the
+SDK from source; the release wheel is the Python specification-model package.
+See [Python model and code generation](Python-Model-and-Code-Generation) for
+installing that wheel.
 
 ## Create a consumer
 
@@ -35,7 +42,7 @@ Put the following in `CMakeLists.txt` in a separate directory:
 ```cmake
 cmake_minimum_required(VERSION 3.28)
 project(ptx_example LANGUAGES CXX)
-find_package(ptx_frontend CONFIG REQUIRED COMPONENTS resolved_ir)
+find_package(ptx_frontend 0.8.0 CONFIG REQUIRED COMPONENTS resolved_ir)
 add_executable(example main.cpp)
 target_compile_features(example PRIVATE cxx_std_23)
 target_link_libraries(example PRIVATE ptx_frontend::resolved_ir)
@@ -111,3 +118,7 @@ The AST owns its required spellings independently of the CST. Resolved module
 metadata also owns its values; it is not a collection of borrowed AST nodes.
 Use `validateModule(module)` for owned revalidation after source/AST release;
 the source-directed overload additionally requires the matching AST.
+
+The example's `.version 8.0` is its PTX source ISA, distinct from SDK version
+`0.8.0`. Exact source/target conditions and retained limitations are maintained
+in the [SDK support contract](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md#validation-and-context).

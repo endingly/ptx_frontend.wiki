@@ -2,8 +2,8 @@
 
 The instruction specification is a declarative database of modelled PTX forms.
 It supplies the vocabulary used by the reusable Python model and the frontend's
-C++ generator. It describes supported contracts rather than copying the entire
-PTX manual into an executable specification.
+C++ generator. YAML presence alone does not establish source acceptance;
+[the SDK support contract](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md) owns the current admitted forms and restrictions.
 
 ## Files and responsibilities
 
@@ -87,6 +87,8 @@ canonical fix; the next build will regenerate it.
 - [English: yaml instruction spec](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/yaml_instruction_spec.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/yaml_instruction_spec.md)
 - [English: python generator model](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/python_generator_model.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/python_generator_model.md)
 
-These guides summarize the source contracts. Code and focused reproducible
-checks decide discrepancies; public APIs remain pre-1.0 and validation covers
-modeled rules. Historical evidence retains its original revision and scope.
+The [SDK support contract](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md) is the sole maintained authority for current
+syntax, operation/type/target restrictions and retained limitations, for both
+English and Chinese readers. These design references explain APIs, ownership,
+algorithms and evidence. Public APIs remain pre-1.0; historical evidence keeps
+its original revision and scope.

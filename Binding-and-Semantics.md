@@ -44,9 +44,11 @@ Member spelling is canonical decimal: `%r02` does not mean `%r2`. The bare base
 name is not one of the generated members. Overlapping represented name sets
 produce duplicate diagnostics with the previous declaration range.
 
-The general syntax is not restricted to registers, but parameterized names
-cannot also be arrays or carry initializers. Some metadata projections impose
-additional restrictions; body-local parameter groups are one such boundary.
+The general syntax is not restricted to registers. Parameterized names retain
+a compact group identity and member count; they cannot also be arrays or carry
+initializers. Body-local parameter records describe each member's logical
+extent without multiplying it into a launch slot or allocation offset. Exact
+role and group restrictions are in the [parameter contract](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md#parameter-declarations).
 
 ## References and special registers
 
@@ -63,7 +65,9 @@ base plus a component. `WARP_SZ` is an immediate, not a symbol lookup.
 Debug file indices and `.debug_str` labels use a separate metadata namespace.
 Ordinary name lookup skips those identities. Repeated file indices are
 idempotent; `.loc` file and function-name references must resolve. This does
-not attach debug locations to Resolved IR instructions or decode DWARF payloads.
+not decode or authenticate DWARF payloads. Resolved module debug metadata owns
+its modeled values and referenced function-name bytes; target-debug absence
+checking is distinct from recognizing actual DWARF.
 
 ## Declaration validation
 
@@ -112,7 +116,7 @@ Declaration semantics validates:
 
 Module resolution then checks direct and metadata-backed indirect calls
 against a canonical signature: arity and order, register/parameter types,
-supported vector or byte-array shapes, alignment, and pointer properties.
+declared scalar/vector/array shapes, alignment, and pointer properties.
 Input literals are typed against their formal parameter. Standalone
 instruction resolution has no signature context and leaves call literals
 untyped.
@@ -156,6 +160,8 @@ correctness. Opcode-specific checks remain the instruction checker's job.
 - [English: declaration semantics design](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/declaration_semantics_design.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/declaration_semantics_design.md)
 - [English: control flow syntax design](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/control_flow_syntax_design.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/control_flow_syntax_design.md)
 
-These guides summarize the source contracts. Code and focused reproducible
-checks decide discrepancies; public APIs remain pre-1.0 and validation covers
-modeled rules. Historical evidence retains its original revision and scope.
+The [SDK support contract](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md) is the sole maintained authority for current
+syntax, operation/type/target restrictions and retained limitations, for both
+English and Chinese readers. These design references explain APIs, ownership,
+algorithms and evidence. Public APIs remain pre-1.0; historical evidence keeps
+its original revision and scope.

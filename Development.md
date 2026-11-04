@@ -1,7 +1,7 @@
 # Development
 
-PTX Frontend is pre-1.0 and intentionally limited in scope. A useful contribution
-defines a precise accepted behavior, implements it in the layer that owns it,
+PTX Frontend 0.8.0 is pre-1.0 and has a bounded static frontend contract.
+A useful contribution defines a precise accepted behavior, implements it in the layer that owns it,
 and tests both acceptance and nearby rejection cases.
 
 ## Choose the owning layer
@@ -22,6 +22,12 @@ execution, backend lowering, or runtime allocation into the parser merely
 because the syntax exposes enough information to begin those tasks.
 
 ## Define a support contract
+
+Read the [current SDK support contract](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md)
+before changing supported behavior. Update that single English authority for
+current forms and retained limits; keep the corresponding English/Chinese API
+and design references aligned. Wiki guides link the authority instead of
+maintaining a second acceptance matrix.
 
 Specify exact opcode/directive forms, modifier combinations, operand roles,
 declaration requirements, and ISA/target boundaries. Separate a grammar change
@@ -84,11 +90,22 @@ consumer rebuilds.
 - [English: code conventions](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/code_conventions.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/code_conventions.md)
 - [English: yaml instruction spec](https://github.com/endingly/ptx_frontend/blob/main/docs/us-en/yaml_instruction_spec.md) · [中文](https://github.com/endingly/ptx_frontend/blob/main/docs/zh-han/yaml_instruction_spec.md)
 
-These guides summarize the source contracts. Code and focused reproducible
-checks decide discrepancies; public APIs remain pre-1.0 and validation covers
-modeled rules. Historical evidence retains its original revision and scope.
+The [SDK support contract](https://github.com/endingly/ptx_frontend/blob/main/docs/sdk_support.md) is the sole maintained authority for current
+syntax, operation/type/target restrictions and retained limitations, for both
+English and Chinese readers. These design references explain APIs, ownership,
+algorithms and evidence. Public APIs remain pre-1.0; historical evidence keeps
+its original revision and scope.
 
 Keep README to background, build/install, use and licensing. Maintain detailed
-technical contracts in matching English/Chinese source references and link them
-from the Wiki. Update only changed facts; do not infer whole-family completion
+API/design references in matching English/Chinese source documents and link
+them from the Wiki. Current support claims belong in `docs/sdk_support.md`. Update only changed facts; do not infer whole-family completion
 from issue closure, root counts or a successful example.
+
+## Planning and history
+
+Use [Issues](https://github.com/endingly/ptx_frontend/issues) and
+[Milestones](https://github.com/endingly/ptx_frontend/milestones) for published
+work tracking. The former project roadmap is archived at
+[`docs/deprecated/project_roadmap.v2.md`](https://github.com/endingly/ptx_frontend/blob/main/docs/deprecated/project_roadmap.v2.md).
+It and the [retired Wiki plan](PTX-Frontend-—-Development-Plan-&-Progress) are
+historical evidence, not active architecture, acceptance or implementation instructions.
